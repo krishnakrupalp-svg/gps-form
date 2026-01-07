@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Field Visit Entry</title>
+  <style>
+    body { font-family: Arial; padding: 16px; max-width: 480px; margin: auto; }
+    input, textarea, button { width: 100%; padding: 10px; margin-top: 10px; }
+    button { background: #2e7d32; color: white; border: none; font-size: 16px; }
+    #status { margin-top: 10px; font-size: 14px; }
+  </style>
+</head>
+<body>
+
+<h2>Field Visit Entry</h2>
+
+<input id="ge" placeholder="GE Name" required>
+<input id="store" placeholder="Store Name" required>
+<textarea id="remarks" placeholder="Remarks (optional)"></textarea>
+
+<button onclick="submitForm()">Submit</button>
+
+<div id="status"></div>
+
+<script>
+const ENDPOINT = "13UUYFqmhNvtIGg1RtFMYQy_IiyCiJxc-Ssne-VE45Rc";
+
+function submitForm() {
+  const status = document.getElementById("status");
+  status.innerText = "Getting location… Please wait";
+
+  if (!navigator.geolocation) {
+    status.innerText = "GPS not supported";
+    return;
+  }
+
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      const data = new URLSearchParams();
+      data.append("ge_name", document.getElementById("ge").value);
+      data.append("store_name", document.getElementById("store").value);
+      data.append("lat", pos.coords.latitude);
+      data.append("lng", pos.coords.longitude);
+      data.append("acc", pos.coords.accuracy);
+      data.append("remarks", document.getElementById("remarks").value);
+
+      fetch(ENDPOINT, { method: "POST", body: data })
+        .then(r => r.json())
+        .then(() => {
+          status.innerText = "Submitted successfully ✔";
+          document.getElementById("remarks").value = "";
+        })
+        .catch(() => status.innerText = "Submission failed");
+    },
+    err => status.innerText = "Location error: " + err.message,
+    { enableHighAccuracy: true, timeout: 15000 }
+  );
+}
+</script>
+
+</body>
+</html>
